@@ -71,7 +71,10 @@ async function gql(admin: Admin, query: string, variables?: Record<string, unkno
 const clean = (s: unknown, max: number) => String(s ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
 const titleCase = (s: string) => s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase());
 /** first word of the first name, letters only: "rahul kumar" → "Rahul" */
-const firstName = (s: unknown) => titleCase(String(s ?? "").trim().split(/\s+/)[0].replace(/[^\p{L}]/gu, "").slice(0, 20));
+const NAME_TITLES = new Set(["mr", "ms", "mrs", "miss", "dr", "smt", "shri", "sri", "er", "adv", "prof"]);
+/** first real name: skips titles ("MS Prakash", "Dr.Manikant") and 1–2 letter parts */
+const firstName = (s: unknown) =>
+  titleCase((String(s ?? "").split(/[^\p{L}]+/u).find((p) => p.length >= 3 && !NAME_TITLES.has(p.toLowerCase())) || "").slice(0, 20));
 const int = (v: unknown, lo: number, hi: number, d: number) => {
   const n = parseInt(String(v ?? ""), 10);
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d;
